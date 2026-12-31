@@ -21,6 +21,11 @@ vim.opt.rtp:prepend(lazypath)
 vim.g.mapleader = " "
 vim.g.maplocalleader = "\\"
 
+-- Telescope and Plenary still call this alias for vim.nonnil.
+if vim.nonnil and vim.F then
+  vim.F.if_nil = vim.nonnil
+end
+
 -- Setup lazy.nvim
 require("lazy").setup({
   spec = {

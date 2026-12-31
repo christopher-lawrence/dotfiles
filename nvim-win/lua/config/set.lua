@@ -14,7 +14,7 @@ vim.opt.wrap = false
 
 vim.opt.swapfile = false
 vim.opt.backup = false
-vim.opt.undodir = os.getenv("HOMEPATH") .. "\\.vim\\undodir"
+vim.opt.undodir = vim.fs.joinpath(vim.uv.os_homedir(), ".vim", "undodir")
 vim.opt.undofile = true
 
 vim.opt.hlsearch = false
@@ -82,5 +82,9 @@ vim.diagnostic.config({
     underline = true,
     -- severity_sort = false,
     -- float = true,
-    jump = { float = true },
+    jump = {
+        on_jump = function(_, bufnr)
+            vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+        end,
+    },
 })

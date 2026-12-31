@@ -1,7 +1,7 @@
 return {
 	"nvim-telescope/telescope.nvim",
 	-- explicitly setting the tag to avoid breaking changes
-	tag = "v0.1.9",
+	tag = "v0.2.2",
 	-- or                          , branch = '0.1.x',
 	dependencies = {
 		{ "nvim-lua/plenary.nvim", lazy = true },
