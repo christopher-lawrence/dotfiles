@@ -14,7 +14,7 @@ vim.opt.wrap = false
 
 vim.opt.swapfile = false
 vim.opt.backup = false
-vim.opt.undodir = os.getenv("HOMEPATH") .. "\\.vim\\undodir"
+vim.opt.undodir = vim.fs.joinpath(vim.uv.os_homedir(), ".vim", "undodir")
 vim.opt.undofile = true
 
 vim.opt.hlsearch = false
@@ -33,9 +33,12 @@ vim.opt.colorcolumn = "120"
 
 vim.opt.showmode = false
 
+-- needed for obsidian.nvim to show checkboxes
+vim.opt.conceallevel = 1
+
 -- use treesitter for code folding
 vim.opt.foldmethod = "expr"
-vim.opt.foldexpr = "nvim_treesitter#foldexpr()"
+vim.opt.foldexpr = "v:lua.vim.treesitter.foldexpr()"
 vim.opt.foldenable = false
 vim.opt.foldcolumn = "1"
 
@@ -47,7 +50,7 @@ vim.opt.guicursor = "i:ver25"
 vim.api.nvim_create_autocmd("LspAttach", {
     desc = "LSP actions",
     callback = function(event)
-        print("LspAttach event fired")
+        -- print("LspAttach event fired")
 
         -- print(string.format('event fired: %s', vim.inspect(event)))
         local opts = { buffer = event.buf, remap = false }
@@ -55,15 +58,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
         -- (W)orkspace
         -- this is defined in telescope.lua
         -- vim.keymap.set("n", "<leader>ws", vim.lsp.buf.workspace_symbol, opts)
-
-        -- (D)iagnostics
-        -- Other diagnostics actions are defined in trouble.lua
-        vim.keymap.set("n", "<leader>vd", vim.diagnostic.open_float, opts)
-        -- vim.keymap.set("n", "[d", vim.diagnostic.goto_next, opts)
-        vim.keymap.set("n", "[d", vim.diagnostic.get_next, opts)
-        -- vim.keymap.set("n", "]d", vim.diagnostic.goto_prev, opts)
-        vim.keymap.set("n", "]d", vim.diagnostic.get_prev, opts)
-
 
         -- definitions/references
         vim.keymap.set("n", "K", vim.lsp.buf.hover, opts)
@@ -83,9 +77,14 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 vim.diagnostic.config({
     virtual_text = true,
-    -- signs = true,
+    signs = true,
     -- update_in_insert = false,
-    -- underline = true,
+    underline = true,
     -- severity_sort = false,
     -- float = true,
+    jump = {
+        on_jump = function(_, bufnr)
+            vim.diagnostic.open_float({ bufnr = bufnr, scope = "cursor", focus = false })
+        end,
+    },
 })
